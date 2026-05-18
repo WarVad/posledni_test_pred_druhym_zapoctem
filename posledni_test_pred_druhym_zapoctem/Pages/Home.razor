@@ -1,0 +1,177 @@
+﻿@page "/"
+
+<PageTitle>Home</PageTitle>
+
+<h1>Bomba</h1>
+
+ 
+<EditForm Model="@Objekt" OnValidSubmit="PridatObjekt">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+
+<div class="row">
+    <div class="mb-3 mt-3 col-4">
+        <label class="form-label">Jméno:</label>
+            <InputText class="form-control" @bind-Value="Objekt.PublicJmeno" />
+            <ValidationMessage For="@(() => Objekt.PublicJmeno)" />
+       
+    </div>
+
+
+    <div class="mb-3 mt-3 col-4">
+        <label class="form-label">Email:</label>
+            <InputText type="email" class="form-control" @bind-Value="Objekt.PublicEmail" />
+            <ValidationMessage For="@(() => Objekt.PublicEmail)" />
+    </div>
+
+
+    <div class="mb-3 mt-3 col-4">
+        <label class="form-label">Vklad:</label>
+            <InputNumber type="number" class="form-control" @bind-Value="Objekt.PublicVlozene" />
+    </div>
+</div>
+
+
+<button type="submit" class="btn btn-success">Submit</button>   
+
+
+</EditForm>
+
+
+
+
+          
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Jméno:</th>
+        <th>Email:</th>
+            <th>Datum:</th>
+        <th>Vklad:</th>
+        <th>Stav</th>
+        <th>Akce</th>
+      </tr>
+    </thead>
+    <tbody>
+
+        @foreach (var Zaznam in ListVeci)
+        {
+            <tr>
+                <td>@Zaznam.PublicJmeno</td>
+                <td>@Zaznam.PublicEmail</td>
+                <td>@Zaznam.PublicDatum.ToString("dd.MM.yy HH:mm")</td>
+                <td>@Zaznam.PublicVlozene</td>
+                
+                <td>
+                
+                @if (Zaznam.PublicAktivni == true && Zaznam.PublicZaplaceno == true)
+                {
+                        <span class="badge bg-success">Aktivní (Zaplaceno)</span>
+                }
+                else if (Zaznam.PublicAktivni == true && Zaznam.PublicZaplaceno == false)
+                {
+                        <span class="badge bg-warning">Aktivní (Nezaplaceno)</span>
+                }
+                else
+                {
+                        <span class="badge bg-dark">Zrušeno</span>
+                }
+                
+               
+                </td>
+
+
+                <td>
+                    @if (Zaznam.PublicAktivni == true && Zaznam.PublicZaplaceno == false)
+                    {
+                        <button type="button" class="btn btn-primary" @onclick="() => {Zaznam.PublicAktivni = true; Zaznam.PublicZaplaceno = true;}" >Zaplatit</button>  
+                        <button type="button" class="btn btn-danger" @onclick="() => Zaznam.PublicAktivni = Zaznam.PublicAktivni ? false : true">Zrušit</button>
+                    }else if(Zaznam.PublicAktivni == false)
+                    {
+                        <p class="text-decoration-line-through">Žádné akce</p>
+                    }
+                    else
+                    {
+                        
+                      /*  <button type="button" class="btn btn-danger" @onclick="() => Zaznam.PublicAktivni = Zaznam.PublicAktivni ? false : true">Zrušit</button>*/
+                        <button type="button" class="btn btn-danger" @onclick="@(() => Zrusit(Zaznam))">Zrušit</button>
+                    }
+             
+                </td>
+
+               
+
+                </tr>
+        }
+        
+
+
+    </tbody>
+  </table>
+
+
+
+
+
+
+
+
+
+@code
+{
+
+    Models.SeznamLidi Objekt = new Models.SeznamLidi();
+
+    List<Models.SeznamLidi> ListVeci = new List<Models.SeznamLidi>()
+    {
+        new()
+        {
+            PublicJmeno = "Pepa",
+            PublicEmail = "pepa@example.com",
+            PublicDatum = DateTime.Now,
+            PublicAktivni = true,
+            PublicZaplaceno = false,
+            PublicVlozene = 1000
+        },
+        new()
+        {
+            PublicJmeno = "Honza",
+            PublicEmail = "honza@example.com",
+            PublicDatum = DateTime.Now,
+            PublicAktivni = true,
+            PublicZaplaceno = true,
+            PublicVlozene = 1500
+        },
+        new()
+            {
+                PublicJmeno = "Karel",
+                PublicEmail ="karel@example.com",
+                PublicDatum = DateTime.Now,
+                PublicAktivni = false,
+                PublicZaplaceno = false,
+                PublicVlozene = 2000
+            }
+
+    };
+
+
+
+    private void PridatObjekt()
+    {
+        ListVeci.Add(Objekt);
+        Objekt = new Models.SeznamLidi();
+    }
+
+
+    private void Zrusit(Models.SeznamLidi CoChciZrusit)
+    {
+        CoChciZrusit.PublicAktivni = false;
+        CoChciZrusit.PublicZaplaceno = false;
+
+    }
+
+
+
+
+}
